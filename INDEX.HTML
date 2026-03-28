@@ -2,112 +2,144 @@
 <html>
 <head>
     <title>Plant Disease Detection</title>
-    <style>
-        body {
-            font-family: Arial;
-            background-color: #f0f8f0;
-            text-align: center;
-        }
-
-        .container {
-            width: 400px;
-            margin: auto;
-            padding: 20px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px gray;
-            margin-top: 50px;
-        }
-
-        h1 {
-            color: green;
-        }
-
-        input[type="file"] {
-            margin: 20px;
-        }
-
-        button {
-            background-color: green;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: darkgreen;
-        }
-
-        #result {
-            margin-top: 20px;
-            font-weight: bold;
-            color: darkblue;
-        }
-
-        img {
-            margin-top: 15px;
-            width: 200px;
-            height: 200px;
-            object-fit: cover;
-            border: 2px solid green;
-            display: none;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<div class="container">
-    <h1>Plant Disease Detection</h1>
+<div class="main">
 
-    <input type="file" id="imageInput" accept="image/*">
-    <br>
-    <button onclick="detectDisease()">Detect Disease</button>
+    <div class="card">
+        <h1>🌿 Plant Disease Detection</h1>
+        <p class="subtitle">Upload a leaf image to check plant health</p>
 
-    <div>
-        <img id="preview" src="" alt="Image Preview">
+        <form action="/predict" method="post" enctype="multipart/form-data">
+            <label class="upload-box">
+                <input type="file" name="file" required onchange="previewImage(event)">
+                <span>📁 Choose Image</span>
+            </label>
+
+            <img id="preview" src="#" alt="Preview" />
+
+            <button type="submit">🔍 Detect Disease</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                <h2>🌟 Result</h2>
+                <p>{{ prediction }}</p>
+                <img src="{{ url_for('uploaded_file', filename=image_file) }}" class="result-img">
+            </div>
+        {% endif %}
+
     </div>
 
-    <div id="result"></div>
 </div>
 
 <script>
-    const imageInput = document.getElementById("imageInput");
-    const preview = document.getElementById("preview");
-    const result = document.getElementById("result");
-
-    imageInput.onchange = function() {
-        const file = imageInput.files[0];
-
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = "block";
-            result.innerHTML = "";
-        }
-    };
-
-    function detectDisease() {
-        const file = imageInput.files[0];
-
-        if (!file) {
-            result.innerHTML = "⚠️ Please upload an image first!";
-            return;
-        }
-
-        const diseases = [
-            "Tomato Early Blight",
-            "Potato Late Blight",
-            "Leaf Spot",
-            "Healthy Leaf",
-            "Bacterial Spot"
-        ];
-
-        const randomDisease = diseases[Math.floor(Math.random() * diseases.length)];
-
-        result.innerHTML = "Detected Disease: " + randomDisease;
-    }
+function previewImage(event) {
+    const preview = document.getElementById('preview');
+    preview.src = URL.createObjectURL(event.target.files[0]);
+    preview.style.display = "block";
+}
 </script>
 
 </body>
 </html>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #d4fc79, #96e6a1);
+}
+
+.main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 350px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: fadeIn 1s ease-in-out;
+}
+
+h1 {
+    color: #2e7d32;
+}
+
+.subtitle {
+    color: gray;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.upload-box {
+    display: block;
+    padding: 15px;
+    border: 2px dashed #4caf50;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+.upload-box input {
+    display: none;
+}
+
+.upload-box span {
+    color: #4caf50;
+    font-weight: bold;
+}
+
+#preview {
+    width: 100%;
+    display: none;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+button {
+    background: #4caf50;
+    color: white;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #388e3c;
+}
+
+.result {
+    margin-top: 20px;
+    background: #f1f8e9;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.result-img {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
